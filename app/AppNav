@@ -1,0 +1,85 @@
+package com.example.a208142_linbohan_project1
+
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.compose.ui.*
+import androidx.compose.foundation.layout.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.NavHostController
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+data class Study(
+    val subject: String,
+    val time: String
+)
+
+class SimpleVM : ViewModel() {
+    val list = mutableStateListOf<Study>()
+
+    fun add(subject: String, time: String) {
+        list.add(Study(subject, time))
+    }
+}
+
+@Composable
+fun AppNavHost(nav: NavHostController, vm: SimpleVM = viewModel()) {
+    NavHost(nav, startDestination = "home") {
+        composable("home") { Home(nav) }
+        composable("add") { Add(nav, vm) }
+        composable("list") { List(nav, vm) }
+        composable("detail") { Detail(nav) }
+        composable("summary") { Summary(nav, vm) }
+    }
+}
+
+@Composable
+fun Home(nav: NavHostController) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("SDG 4 Study Tracker", fontSize = MaterialTheme.typography.headlineSmall.fontSize)
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = { nav.navigate("add") }) { Text("Add Study") }
+        Button(onClick = { nav.navigate("list") }) { Text("My List") }
+        Button(onClick = { nav.navigate("summary") }) { Text("Summary") }
+    }
+}
+
+@Composable
+fun Add(nav: NavHostController, vm: SimpleVM) {
+    var sub by remember { mutableStateOf("") }
+    var t by remember { mutableStateOf("") }
+
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        TextField(sub, { sub = it }, label = { Text("Subject") })
+        TextField(t, { t = it }, label = { Text("Time") })
+        Button(onClick = {
+            vm.add(sub, t)
+            nav.navigate("list")
+        }) { Text("Save") }
+    }
+}
+
+@Composable
+fun List(nav: NavHostController, vm: SimpleVM) {
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(vm.list) {
+            ListItem({ Text(it.subject) }, supportingText = { Text(it.time) })
+        }
+    }
+}
+
+@Composable
+fun Detail(nav: NavHostController) {
+    Text("Detail Page", Modifier.fillMaxSize(), fontSize = 30.sp)
+}
+
+@Composable
+fun Summary(nav: NavHostController, vm: SimpleVM) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+        Text("Total: ${vm.list.size}", fontSize = 30.sp)
+    }
+}
